@@ -13,7 +13,7 @@ module glanda_mmio (
     output reg  [31:0] render_base,
     output wire [3:0]  command,
     output wire [9:0]  x, y, w, h,
-    output wire [11:0] color,
+    output wire [15:0] color,
     output reg         start,
     input  wire        busy, render_fault,
 
@@ -30,7 +30,7 @@ module glanda_mmio (
     reg [3:0] write_strobe;
     reg [3:0] saved_command;
     reg [31:0] coord0, coord1;
-    reg [11:0] saved_color;
+    reg [15:0] saved_color;
     reg [4:0] irq_pending, irq_enable;
     reg busy_previous;
     reg [31:0] frame_sequence;
@@ -129,7 +129,7 @@ module glanda_mmio (
                                  else bresp <= 2'b10;
                         12'h010: if (!busy) begin
                             if (write_strobe[0]) saved_color[7:0] <= write_data[7:0];
-                            if (write_strobe[1]) saved_color[11:8] <= write_data[11:8];
+                            if (write_strobe[1]) saved_color[15:8] <= write_data[15:8];
                         end else bresp <= 2'b10;
                         12'h014: ; // W1C, with simultaneous events taking precedence.
                         12'h018: if (write_strobe[0]) irq_enable <= write_data[4:0];
@@ -155,11 +155,11 @@ module glanda_mmio (
                     12'h004: rdata <= {28'b0, saved_command};
                     12'h008: rdata <= coord0;
                     12'h00c: rdata <= coord1;
-                    12'h010: rdata <= {20'b0, saved_color};
+                    12'h010: rdata <= {16'b0, saved_color};
                     12'h014: rdata <= {27'b0, irq_pending};
                     12'h018: rdata <= {27'b0, irq_enable};
                     12'h01c: rdata <= render_base;
-                    12'h020: rdata <= 32'h474c0002;
+                    12'h020: rdata <= 32'h474c0003;
                     12'h100: rdata <= {31'b0, scan_enable};
                     12'h104: rdata <= scan_base;
                     12'h108: rdata <= active_base;

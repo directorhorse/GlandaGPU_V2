@@ -119,14 +119,14 @@ module glanda_v2 (
     wire [31:0] render_base, scan_base, active_base;
     wire [3:0] command;
     wire [9:0] x,y,w,h;
-    wire [11:0] color, pixel_color;
+    wire [15:0] color, pixel_color;
     wire [18:0] pixel_index;
     wire start, draw_busy, writer_busy, pixel_valid, pixel_ready, render_fault;
     wire scan_enable, active_enable, in_vblank, vblank_irq, underflow, scan_fault;
     wire hdmi_configured, hdmi_nack;
     wire [1:0] pixel_phase;
     wire pixel_odd, video_de;
-    wire [23:0] rgb_pair;
+    wire [31:0] rgb_pair;
     wire busy = start || draw_busy || pixel_valid || writer_busy;
 
     assign m_render_awlen = 8'd0;

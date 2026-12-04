@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/dts-v1/;
+/plugin/;
+
+/ {
+	fragment@0 {
+		target-path = "/axi";
+
+		__overlay__ {
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			gpu@43c00000 {
+				compatible = "glanda,zedboard-gpu-rgb565";
+				reg = <0x43c00000 0x1000>;
+				/* Inherit the GIC interrupt parent from /axi. */
+				interrupts = <0 29 4>;
+				clock-frequency = <25200000>;
+			};
+		};
+	};
+};

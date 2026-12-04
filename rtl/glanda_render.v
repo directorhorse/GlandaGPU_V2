@@ -4,13 +4,13 @@ module glanda_render (
     input  wire        reset,
     input  wire [3:0]  reg_cmd,
     input  wire [9:0]  reg_x, reg_y, reg_w, reg_h,
-    input  wire [11:0] reg_color,
+    input  wire [15:0] reg_color,
     input  wire        reg_start,
     output reg         busy,
     input  wire        pixel_ready,
     output reg         pixel_valid,
     output reg  [18:0] pixel_index,
-    output reg  [11:0] pixel_color
+    output reg  [15:0] pixel_color
 );
     localparam [2:0] IDLE = 3'd0, FETCH_CMD = 3'd1, STATE_CLEAR = 3'd2,
                      STATE_RECT = 3'd3, STATE_LINE_INIT = 3'd4,

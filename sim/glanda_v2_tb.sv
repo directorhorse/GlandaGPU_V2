@@ -172,18 +172,22 @@ module glanda_v2_tb;
                 $fatal(1,"GPU idle before all writes completed: got %d expected %d",writes,count);
         end
     endtask
-    task screen_pixel(input [9:0] xx,yy,input [11:0] expected);
-        integer expected_y;
+    task screen_pixel(input [9:0] xx,yy,input [15:0] expected);
+        integer expected_y, r, g, b;
+        reg [11:0] expected_vga;
         reg expected_hsync, expected_vsync;
         begin
             wait(dut.scan.x==xx && dut.scan.y==yy && dut.scan.tick);
             @(posedge clk); #1;
-            if ({vga_red,vga_green,vga_blue} !== expected)
-                $fatal(1,"VGA pixel (%d,%d) is %h, expected %h",xx,yy,{vga_red,vga_green,vga_blue},expected);
+            expected_vga = {expected[15:12], expected[10:7], expected[4:1]};
+            if ({vga_red,vga_green,vga_blue} !== expected_vga)
+                $fatal(1,"VGA pixel (%d,%d) is %h, expected %h",xx,yy,{vga_red,vga_green,vga_blue},expected_vga);
             expected_hsync = vga_hsync;
             expected_vsync = vga_vsync;
-            expected_y = ((66*17*expected[11:8] + 129*17*expected[7:4] +
-                          25*17*expected[3:0] + 128) >> 8) + 16;
+            r = {expected[15:11], expected[15:13]};
+            g = {expected[10:5], expected[10:9]};
+            b = {expected[4:0], expected[4:2]};
+            expected_y = ((66*r + 129*g + 25*b + 128) >> 8) + 16;
             @(posedge hdmi_clk); #1;
             if (hdmi_hsync !== expected_hsync || hdmi_vsync !== expected_vsync ||
                 hdmi_de !== (xx < 640 && yy < 480) || hdmi_data[7:0] !== expected_y[7:0])
@@ -194,31 +198,34 @@ module glanda_v2_tb;
     initial begin
         for(i=0;i<WORDS;i=i+1) begin
             memory[i]=32'hffffeeee;
-            memory[262144+i]=32'h0a50005a;
+            memory[262144+i]=32'had4202bb;
         end
         repeat(5) @(negedge clk);
         resetn=1;
         rd('h020,value);
-        if(value!==32'h474c0002) $fatal(1,"ABI");
+        if(value!==32'h474c0003) $fatal(1,"ABI");
         wr('h004,'h11,'hf,2);
         wr('h01c,BASE0,'hf,0);
         wr('h018,1,'hf,0);
-        wr('h010,'h0112,'h3,0);
+        wr('h010,'hffff00b4,'h1,0);
+        wr('h010,'hffff18ff,'h2,0);
+        rd('h010,value);
+        if (value !== 32'h000018b4) $fatal(1,"RGB565 color WSTRB");
         wr('h004,'h11,'hf,0);
         wr('h01c,BASE1,'hf,2);
         draw_wait(307200);
         for (i=0;i<WORDS;i=i+1)
-            if(memory[i]!==32'h01120112) $fatal(1,"clear word %d is %h",i,memory[i]);
+            if(memory[i]!==32'h18b418b4) $fatal(1,"clear word %d is %h",i,memory[i]);
         if(!irq) $fatal(1,"completion IRQ");
         wr('h014,1,'h1,0);
         if(irq) $fatal(1,"W1C");
 
         wr('h008,(478<<16)|638,'hf,0);
         wr('h00c,(4<<16)|4,'hf,0);
-        wr('h010,'habc,'h3,0);
+        wr('h010,'hae77,'h3,0);
         wr('h004,'h12,'hf,0);
         draw_wait(307204);
-        if(memory[478*320+319]!==32'h0abc0abc || memory[479*320+319]!==32'h0abc0abc)
+        if(memory[478*320+319]!==32'hae77ae77 || memory[479*320+319]!==32'hae77ae77)
             $fatal(1,"clipped rectangle");
         wr('h00c,0,'hf,0);
         wr('h004,'h12,'hf,0);
@@ -226,29 +233,29 @@ module glanda_v2_tb;
 
         wr('h008,(2<<16)|4,'hf,0);
         wr('h00c,(2<<16)|1,'hf,0);
-        wr('h010,'hf40,'h3,0);
+        wr('h010,'hfa20,'h3,0);
         wr('h004,'h13,'hf,0);
         draw_wait(307208);
-        if(memory[640]!==32'h0f400112 || memory[641]!==32'h0f400f40 ||
-           memory[642]!==32'h01120f40) $fatal(1,"reversed line");
+        if(memory[640]!==32'hfa2018b4 || memory[641]!==32'hfa20fa20 ||
+           memory[642]!==32'h18b4fa20) $fatal(1,"reversed line");
 
         wr('h104,BASE0+4,'hf,0);
         wr('h100,1,'hf,2);
         wr('h104,BASE0,'hf,0);
         wr('h100,1,'hf,0);
         wait(dut.active_enable);
-        screen_pixel(0,0,12'h112);
-        screen_pixel(0,2,12'h112);
-        screen_pixel(1,2,12'hf40);
-        screen_pixel(4,2,12'hf40);
-        screen_pixel(639,478,12'habc);
-        screen_pixel(640,478,12'h000);
+        screen_pixel(0,0,16'h18b4);
+        screen_pixel(0,2,16'h18b4);
+        screen_pixel(1,2,16'hfa20);
+        screen_pixel(4,2,16'hfa20);
+        screen_pixel(639,478,16'hae77);
+        screen_pixel(640,478,16'h0000);
         wr('h104,BASE1,'hf,0);
         rd('h108,value);
         if(value!==BASE0) $fatal(1,"mid-frame flip");
         wait(dut.active_base==BASE1);
-        screen_pixel(0,0,12'h05a);
-        screen_pixel(1,0,12'ha50);
+        screen_pixel(0,0,16'h02bb);
+        screen_pixel(1,0,16'had42);
         rd('h014,value);
         if(value[4:2]!=0 || !value[1]) $fatal(1,"unexpected scan status %h",value);
         $display("PASS: AXI4-Lite stalls/WSTRB, all clear pixels, clipping, line, DDR bursts, VGA and page flip");

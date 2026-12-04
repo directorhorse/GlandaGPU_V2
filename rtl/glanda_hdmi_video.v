@@ -2,20 +2,29 @@
 module glanda_hdmi_video (
     input  wire        clk, reset,
     input  wire [1:0]  phase,
-    input  wire [23:0] rgb_pair,
+    input  wire [31:0] rgb_pair,
     input  wire        odd, de, hsync, vsync,
     output reg         hdmi_clk, hdmi_de, hdmi_hsync, hdmi_vsync,
     output reg  [15:0] hdmi_data
 );
-    wire [11:0] first = rgb_pair[11:0];
-    wire [11:0] second = rgb_pair[23:12];
-    wire [11:0] pixel = odd ? second : first;
-    wire [7:0] r = {pixel[11:8],pixel[11:8]};
-    wire [7:0] g = {pixel[7:4],pixel[7:4]};
-    wire [7:0] b = {pixel[3:0],pixel[3:0]};
-    wire [8:0] rr = {1'b0,first[11:8],first[11:8]} + {1'b0,second[11:8],second[11:8]};
-    wire [8:0] gg = {1'b0,first[7:4],first[7:4]} + {1'b0,second[7:4],second[7:4]};
-    wire [8:0] bb = {1'b0,first[3:0],first[3:0]} + {1'b0,second[3:0],second[3:0]};
+    function [23:0] expand_rgb565;
+        input [15:0] pixel;
+        begin
+            expand_rgb565 = {pixel[15:11], pixel[15:13],
+                             pixel[10:5], pixel[10:9],
+                             pixel[4:0], pixel[4:2]};
+        end
+    endfunction
+
+    wire [23:0] first = expand_rgb565(rgb_pair[15:0]);
+    wire [23:0] second = expand_rgb565(rgb_pair[31:16]);
+    wire [23:0] pixel = odd ? second : first;
+    wire [7:0] r = pixel[23:16];
+    wire [7:0] g = pixel[15:8];
+    wire [7:0] b = pixel[7:0];
+    wire [8:0] rr = {1'b0,first[23:16]} + {1'b0,second[23:16]};
+    wire [8:0] gg = {1'b0,first[15:8]} + {1'b0,second[15:8]};
+    wire [8:0] bb = {1'b0,first[7:0]} + {1'b0,second[7:0]};
 
     // BT.601 limited range. Chroma is averaged across the two pixels.
     // Register channel products separately to keep the pixel path pipelined.

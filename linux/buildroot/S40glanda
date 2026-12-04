@@ -1,0 +1,14 @@
+#!/bin/sh
+
+case "$1" in
+    start)
+        modprobe glanda_v2_drm
+        ;;
+    stop)
+        # Keep the virtual terminal available during shutdown.
+        ;;
+    *)
+        echo "Usage: $0 {start|stop}" >&2
+        exit 1
+        ;;
+esac

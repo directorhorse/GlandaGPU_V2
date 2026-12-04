@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
+obj-m += glanda_v2_drm.o
+glanda_v2_drm-y := glanda_drv.o glanda_gem.o glanda_kms.o
+ccflags-y += -I$(srctree)/include/uapi

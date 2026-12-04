@@ -9,7 +9,7 @@ module glanda_scanout (
     output wire        in_vblank,
     output reg         hsync, vsync,
     output wire [11:0] rgb,
-    output wire [23:0] rgb_pair,
+    output wire [31:0] rgb_pair,
     output wire [1:0]  pixel_phase,
     output wire        pixel_odd,
     output reg         video_de,
@@ -50,8 +50,10 @@ module glanda_scanout (
     assign rready = state == READ_DATA;
     assign pixel_phase = divider;
     assign pixel_odd = high_half;
-    assign rgb_pair = visible ? {scan_word[27:16], scan_word[11:0]} : 24'b0;
-    assign rgb = visible ? (high_half ? scan_word[27:16] : scan_word[11:0]) : 12'b0;
+    assign rgb_pair = visible ? scan_word : 32'b0;
+    wire [15:0] vga_pixel = high_half ? rgb_pair[31:16] : rgb_pair[15:0];
+    // The board has four resistor-DAC bits for each VGA channel.
+    assign rgb = {vga_pixel[15:12], vga_pixel[10:7], vga_pixel[4:1]};
     wire take_read = rvalid && rready;
     wire last_expected = burst_index == BURST_WORDS-1'b1;
 

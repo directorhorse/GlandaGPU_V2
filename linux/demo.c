@@ -85,7 +85,7 @@ int main(void)
         perror("mmap GPU registers");
         return EXIT_FAILURE;
     }
-    if (regs[VERSION / 4] != 0x474c0002) {
+    if (regs[VERSION / 4] != 0x474c0003) {
         fputs("GlandaGPU V2 not found at 0x43c00000\n", stderr);
         return EXIT_FAILURE;
     }
@@ -94,16 +94,16 @@ int main(void)
     wait_reg(SCAN_STATUS, 1, 0);
     regs[PENDING / 4] = 0x1f;
     regs[RENDER_BASE / 4] = frame0;
-    draw(1, 0, 0, 0x113);
-    draw(2, xy(80, 60), xy(160, 140), 0xf22);
-    draw(2, xy(245, 165), xy(150, 135), 0x2f2);
-    draw(3, xy(50, 420), xy(580, 40), 0xfff);
+    draw(1, 0, 0, 0x1086);
+    draw(2, xy(80, 60), xy(160, 140), 0xf904);
+    draw(2, xy(245, 165), xy(150, 135), 0x27e4);
+    draw(3, xy(50, 420), xy(580, 40), 0xffff);
     present(frame0);
 
     regs[RENDER_BASE / 4] = frame1;
-    draw(1, 0, 0, 0x124);
-    draw(2, xy(400, 230), xy(160, 140), 0xff0);
-    draw(3, xy(40, 40), xy(600, 420), 0xf8f);
+    draw(1, 0, 0, 0x1108);
+    draw(2, xy(400, 230), xy(160, 140), 0xffe0);
+    draw(3, xy(40, 40), xy(600, 420), 0xfc1f);
     present(frame1);
 
     if (munmap((void *)regs, 4096) != 0) {

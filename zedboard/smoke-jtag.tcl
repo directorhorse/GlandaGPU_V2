@@ -39,25 +39,25 @@ proc check_word {address expected} {
         error [format "DDR %08x expected %08x got %08x" $address $expected $value]
     }
 }
-if {[reg_read 0x020] != 0x474c0002} {error "GPU did not respond on PS AXI GP0"}
+if {[reg_read 0x020] != 0x474c0003} {error "GPU did not respond on PS AXI GP0"}
 puts "GPU AXI4-Lite version register verified"
 reg_write 0x014 0x1f
 reg_write 0x01c $frame0
-draw 1 0 0 0x124
-check_word $frame0 0x01240124
-check_word [expr {$frame0+614396}] 0x01240124
-draw 2 [expr {(60<<16)|80}] [expr {(100<<16)|160}] 0xf20
-check_word [expr {$frame0+60*1280+80*2}] 0x0f200f20
-draw 3 [expr {(10<<16)|10}] [expr {(10<<16)|13}] 0xfff
-check_word [expr {$frame0+10*1280+10*2}] 0x0fff0fff
+draw 1 0 0 0x1108
+check_word $frame0 0x11081108
+check_word [expr {$frame0+614396}] 0x11081108
+draw 2 [expr {(60<<16)|80}] [expr {(100<<16)|160}] 0xf900
+check_word [expr {$frame0+60*1280+80*2}] 0xf900f900
+draw 3 [expr {(10<<16)|10}] [expr {(10<<16)|13}] 0xffff
+check_word [expr {$frame0+10*1280+10*2}] 0xffffffff
 puts "GPU AXI HP0 DDR clear, rectangle and line verified"
 
 reg_write 0x104 $frame0
 reg_write 0x100 1
 wait_mask 0x108 0xffffffff $frame0
 reg_write 0x01c $frame1
-draw 1 0 0 0x135
-draw 2 [expr {(120<<16)|280}] [expr {(160<<16)|220}] 0x0fa
+draw 1 0 0 0x118a
+draw 2 [expr {(120<<16)|280}] [expr {(160<<16)|220}] 0x07f4
 reg_write 0x104 $frame1
 wait_mask 0x108 0xffffffff $frame1
 set sequence [reg_read 0x110]
