@@ -1,0 +1,6 @@
+the_ROM_image:
+{
+    [bootloader] zynq_fsbl.elf
+    glanda_zed.bit
+    u-boot.elf
+}
